@@ -1,0 +1,36 @@
+name: CI (Ruff & Pytest)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    name: Lint (Ruff) & Security/Functional Tests (Pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Ruff linter
+        run: ruff check src scripts tests
+
+      - name: Seed local SQLite database
+        run: python scripts/seed_db.py
+
+      - name: Run Pytest (functional + security guardrails)
+        run: pytest -v
